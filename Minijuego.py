@@ -1,13 +1,23 @@
 
+
 import os
 import cv2
 import mediapipe as mp
 import random
 import numpy as np
+import pygame
+
+pygame.mixer.init()
 
 def mostrar_menu():
     opciones = ["Jugar", "Instrucciones", "Puntuaciones"]
     seleccion = 0
+    # Iniciar música de menú
+    try:
+        pygame.mixer.music.load("menu.mp3")
+        pygame.mixer.music.play(-1)
+    except Exception as e:
+        print("No se pudo cargar la música del menú:", e)
     while True:
         menu_frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         cv2.putText(menu_frame, "Minijuego Pokemon", (340, 120), cv2.FONT_HERSHEY_COMPLEX, 3, (255,255,0), 7)
@@ -18,11 +28,13 @@ def mostrar_menu():
         cv2.putText(menu_frame, "Usa flechas para navegar y Enter para seleccionar", (250, 650), cv2.FONT_HERSHEY_PLAIN, 2, (200,200,200), 2)
         cv2.imshow("Minijuego Pokemon", menu_frame)
         key = cv2.waitKey(0)
-        if key == 13 or key == 10:  # Enter
+        # Compatibilidad con flechas en Windows y otros sistemas
+        if key == 13:  # Enter
+            pygame.mixer.music.stop()  # Detener música de menú al salir
             return seleccion
-        elif key == 2490368:  # Flecha arriba
+        elif key == 2490368 or key & 0xFF == 82:  # Flecha arriba
             seleccion = (seleccion - 1) % len(opciones)
-        elif key == 2621440:  # Flecha abajo
+        elif key == 2621440 or key & 0xFF == 84:  # Flecha abajo
             seleccion = (seleccion + 1) % len(opciones)
 
 def mostrar_instrucciones():
@@ -131,16 +143,21 @@ def jugar():
     global current_pokemon_path, current_pokemon, current_pokeball_path, current_pokeball
     global pokemon_x, pokemon_y, dx, dy, pokeball_active, pokeball_x, pokeball_y
 
+
+    # Iniciar música de juego
+    try:
+        pygame.mixer.music.load("juego.mp3")
+        pygame.mixer.music.play(-1)
+    except Exception as e:
+        print("No se pudo cargar la música del juego:", e)
+
     cap = cv2.VideoCapture(0)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, FRAME_W)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_H)
     cv2.namedWindow("Minijuego Pokemon", cv2.WINDOW_NORMAL)
-
     if not cap.isOpened():
         print("No se pudo abrir la cámara.")
         exit()
-
-
     while True:
         ret, frame = cap.read()
         if not ret:
@@ -257,7 +274,8 @@ def jugar():
         if cv2.waitKey(1) & 0xFF == 27:
             break
     cap.release()
-cv2.destroyAllWindows()
+    cv2.destroyAllWindows()
+    pygame.mixer.music.stop()  # Detener música al salir del juego
 
 if __name__ == "__main__":
     while True:
